@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Free Australian car loan calculator. Estimate car repayments, compare balloon payment options, check Luxury Car Tax thresholds, and calculate total vehicle finance costs — weekly, fortnightly, or monthly.">
+  <meta name="keywords" content="car loan calculator Australia, vehicle finance, car repayments, balloon payment, novated lease, Luxury Car Tax, LCT, stamp duty, car depreciation">
+  <meta name="author" content="DarnOsint">
+  <title>Australian Car Loan Calculator 2025 | Free Vehicle Finance Estimator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Australian Car Loan Calculator</h1>
+      <p class="subtitle">Free Vehicle Finance Estimator &mdash; 2025 Rates &amp; Thresholds</p>
+    </header>
+
+    <main>
+      <section class="calculator-grid">
+        <!-- Input Panel -->
+        <div class="card input-panel">
+          <h2>Loan Details</h2>
+
+          <div class="form-group">
+            <label for="vehiclePrice">Vehicle Price (AUD)</label>
+            <div class="input-prefix">
+              <span>$</span>
+              <input type="number" id="vehiclePrice" value="45000" min="0" step="500">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="deposit">Deposit / Trade-In (AUD)</label>
+            <div class="input-prefix">
+              <span>$</span>
+              <input type="number" id="deposit" value="5000" min="0" step="500">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="interestRate">Interest Rate (% p.a.)</label>
+            <div class="input-suffix">
+              <input type="number" id="interestRate" value="7.5" min="0" max="30" step="0.1">
+              <span>%</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="loanTerm">Loan Term: <strong id="loanTermDisplay">5</strong> years</label>
+            <input type="range" id="loanTerm" min="1" max="7" value="5" step="1">
+            <div class="range-labels">
+              <span>1 yr</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7 yr</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="balloonPercent">Balloon Payment: <strong id="balloonDisplay">0</strong>%</label>
+            <input type="range" id="balloonPercent" min="0" max="50" value="0" step="5">
+            <div class="range-labels">
+              <span>0%</span><span>25%</span><span>50%</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="frequency">Repayment Frequency</label>
+            <select id="frequency">
+              <option value="monthly">Monthly</option>
+              <option value="fortnightly">Fortnightly</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fuelEfficient">
+              <input type="checkbox" id="fuelEfficient">
+              Fuel-efficient / electric vehicle (higher LCT threshold)
+            </label>
+          </div>
+
+          <button id="calculateBtn" class="btn-primary">Calculate</button>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="card results-panel">
+          <h2>Results</h2>
+
+          <div id="lctWarning" class="alert alert-warning" style="display:none;"></div>
+          <div id="stampDutyNote" class="alert alert-info">
+            <strong>Stamp Duty Note:</strong> Vehicle stamp duty varies by state/territory (typically 3%–6.5% of the vehicle's market value or dutiable value). Check your state's revenue office for exact rates. This calculator does not include stamp duty in the loan amount.
+          </div>
+
+          <div class="results-grid">
+            <div class="result-card">
+              <span class="result-label" id="repaymentLabel">Monthly Repayment</span>
+              <span class="result-value" id="repaymentAmount">$0.00</span>
+            </div>
+            <div class="result-card">
+              <span class="result-label">Loan Amount</span>
+              <span class="result-value" id="loanAmount">$0.00</span>
+            </div>
+            <div class="result-card">
+              <span class="result-label">Total Interest</span>
+              <span class="result-value" id="totalInterest">$0.00</span>
+            </div>
+            <div class="result-card">
+              <span class="result-label">Total Cost (incl. deposit)</span>
+              <span class="result-value" id="totalCost">$0.00</span>
+            </div>
+          </div>
+
+          <!-- Balloon Comparison -->
+          <div id="balloonComparison" style="display:none;">
+            <h3>Balloon Payment Comparison</h3>
+            <div class="comparison-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>With Balloon</th>
+                    <th>Without Balloon</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Regular Repayment</td>
+                    <td id="cmpRepayWith">—</td>
+                    <td id="cmpRepayWithout">—</td>
+                  </tr>
+                  <tr>
+                    <td>Total Interest</td>
+                    <td id="cmpInterestWith">—</td>
+                    <td id="cmpInterestWithout">—</td>
+                  </tr>
+                  <tr>
+                    <td>Balloon Due at End</td>
+                    <td id="cmpBalloonAmt">—</td>
+                    <td>$0.00</td>
+                  </tr>
+                  <tr>
+                    <td>Total Cost</td>
+                    <td id="cmpTotalWith">—</td>
+                    <td id="cmpTotalWithout">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Repayment Schedule Summary -->
+          <div id="scheduleSection">
+            <h3>Repayment Schedule Summary</h3>
+            <div class="table-wrapper">
+              <table id="scheduleTable">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Principal Paid</th>
+                    <th>Interest Paid</th>
+                    <th>Remaining Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 DarnOsint &mdash; <a href="https://github.com/DarnOsint/australia-car-loan-calculator" target="_blank" rel="noopener">GitHub</a> &mdash; MIT License</p>
+      <p class="disclaimer">This calculator provides estimates only and does not constitute financial advice. Always consult a licensed financial advisor.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
